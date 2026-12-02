@@ -8,6 +8,7 @@ const { CiscoSshSession } = require('./ssh');
 const { TraceError, traceCamera } = require('./cisco');
 const { pingHost, sshTest, applyConfig, isValidIp } = require('./config-manager');
 const { addMacToRadius, normalizeMac } = require('./radius');
+const { record: recordActivity, list: listActivity, count: activityCount, clear: clearActivity } = require('./activity');
 
 const PORT = Number(process.env.PORT) || 3030;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -416,6 +417,7 @@ async function handleExec(request, response) {
     device_type: deviceType,
   };
 
+  const startedAt = Date.now();
   const result = await applyConfig(
     switchInfo,
     commands,
@@ -423,6 +425,17 @@ async function handleExec(request, response) {
     null,
     { save: input.save !== false },
   );
+
+  recordActivity({
+    action: 'exec',
+    deviceIp,
+    deviceType,
+    username,
+    commands,
+    ok: Boolean(result.ok),
+    message: result.message,
+    durationMs: Date.now() - startedAt,
+  });
 
   return sendJson(response, 200, {
     ok: result.ok,
@@ -457,10 +470,30 @@ async function handleRadiusAddMac(request, response) {
     return sendJson(response, 400, { ok: false, code: 'INVALID_MAC', error: 'MAC không hợp lệ (cần 12 ký tự hex).' });
   }
 
+  const startedAt = Date.now();
   const result = await addMacToRadius({ mac, deviceName, group, department, notes, createdBy });
 
-  if (result.ok) return sendJson(response, 200, result);
-  return sendJson(response, 200, result); // Cả thành công lẫn lỗi nghiệp vụ đều trả 200 + code (trừ lỗi input đã 400 ở trên)
+  recordActivity({
+    action: 'radius-mac',
+    mac: input.mac,
+    createdBy,
+    ok: Boolean(result.ok),
+    code: result.code,
+    message: result.message,
+    durationMs: Date.now() - startedAt,
+  });
+
+  return sendJson(response, 200, result);
+}
+
+function handleActivity(request, response) {
+  const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
+  const limit = Number(url.searchParams.get('limit')) || 200;
+  return sendJson(response, 200, {
+    ok: true,
+    total: activityCount(),
+    entries: listActivity(limit),
+  });
 }
 
 function serveStatic(request, response) {
@@ -494,6 +527,12 @@ const server = http.createServer(async (request, response) => {
 
   // Các API còn lại đều yêu cầu đăng nhập
   if (request.url.startsWith('/api/') && !guard(request, response)) return;
+
+  if (request.method === 'GET' && (request.url === '/api/activity' || request.url.startsWith('/api/activity?'))) return handleActivity(request, response);
+  if (request.method === 'DELETE' && request.url === '/api/activity') {
+    clearActivity();
+    return sendJson(response, 200, { ok: true });
+  }
 
   if (request.method === 'GET' && request.url === '/api/config') {
     return sendJson(response, 200, {

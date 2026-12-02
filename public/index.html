@@ -31,6 +31,7 @@
       <div class="nav-tabs">
         <button type="button" class="nav-tab active" data-view="trace">Tìm port</button>
         <button type="button" class="nav-tab" data-view="config">Config Manager</button>
+        <button type="button" class="nav-tab" data-view="activity">Giám sát</button>
       </div>
       <div class="nav-right">
         <span id="nav-user" class="nav-user"></span>
@@ -200,11 +201,40 @@
       </section>
     </div>
 
+    <div id="view-activity" class="hidden">
+      <header class="hero activity-hero">
+        <div>
+          <p class="eyebrow"><span class="pulse"></span> Giám sát hoạt động</p>
+          <h1>Nhật ký API <span>gần đây</span></h1>
+          <p class="subtitle">Theo dõi các lệnh đã gửi tới WLC/RADIUS, ai thực hiện, kết quả và thời gian xử lý.</p>
+        </div>
+      </header>
+      <section class="panel config-panel activity-panel">
+        <div class="config-toolbar">
+          <button type="button" class="ghost-button" id="activity-refresh">Làm mới</button>
+          <button type="button" class="ghost-button" id="activity-clear">Xóa log</button>
+          <label class="activity-auto"><input type="checkbox" id="activity-auto" checked> Tự làm mới (5s)</label>
+          <span class="config-status" id="activity-status">—</span>
+        </div>
+        <div class="batch-table-wrap activity-table-wrap">
+          <table class="batch-table activity-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th><th>Hành động</th><th>Thiết bị / MAC</th><th>Người dùng</th><th>Kết quả</th><th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody id="activity-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
     <footer><span>Cisco Camera Port Tracer</span><span>SSH trực tiếp • Không AI • Không gửi dữ liệu ra Internet</span></footer>
   </main>
   <script src="/auth.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/config-manager.js" defer></script>
+  <script src="/activity.js" defer></script>
 
   <div id="cm-modal" class="modal hidden">
     <div class="modal-backdrop" id="cm-modal-backdrop"></div>
@@ -222,6 +252,7 @@
           <option value="cisco_ios_telnet">cisco_ios_telnet</option>
           <option value="cisco_nxos">cisco_nxos</option>
           <option value="cisco_xe">cisco_xe</option>
+          <option value="cisco_aireos">cisco_aireos</option>
         </select>
       </label>
       <div class="modal-actions">

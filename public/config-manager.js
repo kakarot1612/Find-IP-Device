@@ -370,6 +370,9 @@
       const view = tab.dataset.view;
       traceView.classList.toggle('hidden', view !== 'trace');
       configView.classList.toggle('hidden', view !== 'config');
+      const activityView = el('view-activity');
+      if (activityView) activityView.classList.toggle('hidden', view !== 'activity');
+      if (view === 'activity') window.dispatchEvent(new Event('activity:show'));
     });
   });
 
