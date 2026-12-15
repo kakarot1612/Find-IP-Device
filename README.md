@@ -316,13 +316,13 @@ docker compose up -d --build
 **2. Kiểm tra:**
 ```sh
 curl http://127.0.0.1:8000/api/health
-curl http://127.0.0.1:8081
+curl http://127.0.0.1:18080
 ```
 
 **3. Báo URL cho tool này:** trong `docker-compose.yml` của Find-IP-Device, đặt:
 ```yaml
 environment:
-  - WIFI_ANALYZER_URL=http://10.0.60.250:8081
+  - WIFI_ANALYZER_URL=http://10.0.60.250:18080
 ```
 Rồi `docker compose up -d --build` → mở tool → tab **"Wi-Fi Planner"** hiển thị giao diện Wifi-Analyzer trong iframe.
 
