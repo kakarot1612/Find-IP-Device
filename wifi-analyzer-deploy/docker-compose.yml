@@ -1,0 +1,18 @@
+services:
+  wf-backend:
+    build:
+      context: ..
+      dockerfile: wifi-analyzer-deploy/backend.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"   # chỉ localhost, dùng để test/health
+
+  wf-frontend:
+    build:
+      context: ..
+      dockerfile: wifi-analyzer-deploy/frontend.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:80"               # nhúng vào tab Wi-Fi Planner qua iframe
+    depends_on:
+      - wf-backend

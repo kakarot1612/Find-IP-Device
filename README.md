@@ -300,47 +300,33 @@ RADIUS_DB_NAME=radiusdb
 
 Tab **"Wi-Fi Planner"** nhúng giao diện của repo [Wifi-Analyzer](https://github.com/kakarot1612/Wifi-Analyzer) (React) vào một iframe. Backend FastAPI của Wifi-Analyzer chạy kèm riêng.
 
-### Cách chạy trên server
+### Cách chạy trên server (khuyên dùng — dùng Docker, không cần cài Python/nginx tay)
 
-**1. Clone + chạy backend FastAPI:**
+**1. Copy thư mục deploy vào repo Wifi-Analyzer:**
 ```sh
-cd /opt
-git clone https://github.com/kakarot1612/Wifi-Analyzer.git
-cd Wifi-Analyzer/backend
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-# chạy backend (cổng 8000)
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+cd ~/Wifi-Analyzer          # đã clone sẵn
+cp -r ~/Find-IP-Device/wifi-analyzer-deploy .
+cd wifi-analyzer-deploy
+docker compose up -d --build
 ```
+→ Sinh 2 container:
+- `wf-backend` (FastAPI, cổng 8000 — chỉ mở localhost)
+- `wf-frontend` (nginx serve React build + proxy `/api` → backend, cổng 8080)
 
-**2. Build frontend React:**
+**2. Kiểm tra:**
 ```sh
-cd ../frontend
-npm install
-npm run build          # ra thư mục frontend/dist
+curl http://127.0.0.1:8000/api/health
+curl http://127.0.0.1:8080
 ```
 
-**3. Serve frontend + proxy /api bằng nginx (cổng 8080):**
-```nginx
-server {
-  listen 8080;
-  root /opt/Wifi-Analyzer/frontend/dist;
-  index index.html;
-  location /api/ { proxy_pass http://127.0.0.1:8000; }
-  location / { try_files $uri /index.html; }
-}
-```
-
-**4. Báo URL cho tool này:** trong `docker-compose.yml` của Find-IP-Device, đặt:
+**3. Báo URL cho tool này:** trong `docker-compose.yml` của Find-IP-Device, đặt:
 ```yaml
 environment:
   - WIFI_ANALYZER_URL=http://10.0.60.250:8080
 ```
+Rồi `docker compose up -d --build` → mở tool → tab **"Wi-Fi Planner"** hiển thị giao diện Wifi-Analyzer trong iframe.
 
-Rồi `docker compose up -d --build` → mở tool → tab **"Wi-Fi Planner"** sẽ hiển thị giao diện Wifi-Analyzer trong iframe.
-
-> Backend FastAPI của Wifi-Analyzer đã bật CORS `*`, nên iframe gọi `/api` cùng gốc (qua nginx 8080) sẽ hoạt động.
+> Bộ file `wifi-analyzer-deploy/` (docker-compose + 2 Dockerfile + nginx.conf) nằm trong repo Find-IP-Device, dùng để copy vào repo Wifi-Analyzer và build. Backend trong image `python:3.12-slim` (tự cài pydantic/opencv), frontend build bằng `node:20` + serve bằng `nginx:alpine`.
 
 ## Bảo mật
 
