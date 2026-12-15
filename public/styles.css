@@ -272,6 +272,13 @@ footer { display: flex; justify-content: space-between; color: var(--muted); fon
 .modal-card h3 { margin: 0 0 4px; font-size: 17px; font-weight: 650; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
 
+/* ---------- Wi-Fi Planner (iframe) ---------- */
+.wifi-hero h1 { font-size: clamp(26px, 3.4vw, 44px); }
+.wifi-panel { padding: 0; overflow: hidden; }
+.wifi-frame { display: block; width: 100%; height: calc(100vh - 200px); min-height: 560px; border: 0; background: #ffffff; }
+.wifi-empty { display: grid; place-items: center; min-height: 420px; text-align: center; color: var(--muted); padding: 24px; }
+.wifi-empty p { max-width: 480px; }
+
 /* ---------- Activity monitor ---------- */
 .activity-hero h1 { font-size: clamp(26px, 3.4vw, 44px); }
 .activity-toolbar { margin-bottom: 0; }

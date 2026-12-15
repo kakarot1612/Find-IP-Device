@@ -541,6 +541,7 @@ const server = http.createServer(async (request, response) => {
         && (process.env.CISCO_SSH_PASSWORD || process.env.CISCO_SSH_PRIVATE_KEY),
       ),
       authentication: process.env.CISCO_SSH_PRIVATE_KEY ? 'private-key' : 'password',
+      wifiAnalyzerUrl: process.env.WIFI_ANALYZER_URL || '',
     });
   }
   if (request.method === 'POST' && request.url === '/api/trace') return handleTrace(request, response);

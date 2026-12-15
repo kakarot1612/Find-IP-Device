@@ -32,6 +32,7 @@
         <button type="button" class="nav-tab active" data-view="trace">Tìm port</button>
         <button type="button" class="nav-tab" data-view="config">Config Manager</button>
         <button type="button" class="nav-tab" data-view="activity">Giám sát</button>
+        <button type="button" class="nav-tab" data-view="wifi">Wi-Fi Planner</button>
       </div>
       <div class="nav-right">
         <span id="nav-user" class="nav-user"></span>
@@ -226,6 +227,22 @@
             <tbody id="activity-body"></tbody>
           </table>
         </div>
+      </section>
+    </div>
+
+    <div id="view-wifi" class="hidden">
+      <header class="hero wifi-hero">
+        <div>
+          <p class="eyebrow"><span class="pulse"></span> Wi-Fi Planner</p>
+          <h1>Wi-Fi RF <span>Analyzer & Planner</span></h1>
+          <p class="subtitle">Mô phỏng phủ sóng Wi-Fi, tự động bố trí AP, heatmap — tích hợp từ Wifi-Analyzer.</p>
+        </div>
+      </header>
+      <section class="panel wifi-panel">
+        <div id="wifi-empty" class="wifi-empty">
+          <p>Chưa cấu hình <code>WIFI_ANALYZER_URL</code>. Liên hệ admin để kích hoạt Wi-Fi Planner.</p>
+        </div>
+        <iframe id="wifi-frame" class="wifi-frame" title="Wi-Fi Planner" style="display:none"></iframe>
       </section>
     </div>
 

@@ -7,6 +7,8 @@ services:
     read_only: true
     environment:
       - ADMIN_API_KEY=change-me
+      # URL frontend Wifi-Analyzer (đã build + chạy kèm backend FastAPI) để nhúng vào tab Wi-Fi Planner
+      - WIFI_ANALYZER_URL=
       # RADIUS DB cho /api/radius/mac (thêm MAC vào DaloRADIUS)
       - RADIUS_DB_HOST=10.x.x.x
       - RADIUS_DB_PORT=3306

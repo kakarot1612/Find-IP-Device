@@ -40,6 +40,16 @@ async function checkCredentials() {
       ? `Windows DPAPI • ${config.authentication} • Áp dụng cho mọi hop`
       : 'Chạy setup-credentials.ps1, sau đó mở lại app';
     traceButton.disabled = !credentialsReady;
+
+    const wifiFrame = document.querySelector('#wifi-frame');
+    const wifiEmpty = document.querySelector('#wifi-empty');
+    if (wifiFrame) {
+      if (config.wifiAnalyzerUrl) {
+        wifiFrame.src = config.wifiAnalyzerUrl;
+        wifiFrame.style.display = 'block';
+        if (wifiEmpty) wifiEmpty.style.display = 'none';
+      }
+    }
   } catch {
     credentialsReady = false;
     credentialVault.className = 'credential-vault missing';

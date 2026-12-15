@@ -296,6 +296,52 @@ RADIUS_DB_NAME=radiusdb
 
 **Xử lý hay dùng trong app C#:** xét `code == "ALREADY_EXISTS"` để báo "MAC đã tồn tại".
 
+## Tích hợp Wi-Fi Planner (Wifi-Analyzer) qua tab iframe
+
+Tab **"Wi-Fi Planner"** nhúng giao diện của repo [Wifi-Analyzer](https://github.com/kakarot1612/Wifi-Analyzer) (React) vào một iframe. Backend FastAPI của Wifi-Analyzer chạy kèm riêng.
+
+### Cách chạy trên server
+
+**1. Clone + chạy backend FastAPI:**
+```sh
+cd /opt
+git clone https://github.com/kakarot1612/Wifi-Analyzer.git
+cd Wifi-Analyzer/backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+# chạy backend (cổng 8000)
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+**2. Build frontend React:**
+```sh
+cd ../frontend
+npm install
+npm run build          # ra thư mục frontend/dist
+```
+
+**3. Serve frontend + proxy /api bằng nginx (cổng 8080):**
+```nginx
+server {
+  listen 8080;
+  root /opt/Wifi-Analyzer/frontend/dist;
+  index index.html;
+  location /api/ { proxy_pass http://127.0.0.1:8000; }
+  location / { try_files $uri /index.html; }
+}
+```
+
+**4. Báo URL cho tool này:** trong `docker-compose.yml` của Find-IP-Device, đặt:
+```yaml
+environment:
+  - WIFI_ANALYZER_URL=http://10.0.60.250:8080
+```
+
+Rồi `docker compose up -d --build` → mở tool → tab **"Wi-Fi Planner"** sẽ hiển thị giao diện Wifi-Analyzer trong iframe.
+
+> Backend FastAPI của Wifi-Analyzer đã bật CORS `*`, nên iframe gọi `/api` cùng gốc (qua nginx 8080) sẽ hoạt động.
+
 ## Bảo mật
 
 - Server mặc định chỉ lắng nghe trên `127.0.0.1`, không mở ra LAN.

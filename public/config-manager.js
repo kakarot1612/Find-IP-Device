@@ -372,6 +372,8 @@
       configView.classList.toggle('hidden', view !== 'config');
       const activityView = el('view-activity');
       if (activityView) activityView.classList.toggle('hidden', view !== 'activity');
+      const wifiView = el('view-wifi');
+      if (wifiView) wifiView.classList.toggle('hidden', view !== 'wifi');
       if (view === 'activity') window.dispatchEvent(new Event('activity:show'));
     });
   });
